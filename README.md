@@ -40,3 +40,21 @@ python3 -m app call search-grid-cells --body '{"survey": "survey-qing-1", "first
 ```
 
 确认数据的在线传播时，查询 `inspect-snapshot` 可读取持久化回执。
+
+## 月底计件单（水口任务）
+
+48 宗任务由甲、乙两队各登记一笔（甲每宗 4 个界点在甲幅、乙在另一幅补录 8 个界点），
+照名册点成 96 笔登记；每宗只发一个整工分，归属后为 48 条逐宗计分线。双份有效时
+两队都有领分资格，单上领分队名与该队登记幅号逐宗对上；一份随图幅撤回则余队领分。
+
+```sh
+python3 -m domain.piecework --quiet        # 96 笔登记连做 20 次试算，≥19 次 ≤12ms
+python3 bench_piecework.py                # 逐次计时与 PASS/FAIL
+python3 -m app seed                       # 安装标准 48 宗 / 96 笔名册
+python3 -m app call piece-order --role operator \
+  --body '{"order_no":"pw-order-001"}'    # 签单；同原单号重试不重复记工
+```
+
+签单与撤幅在同一 SQLite 写事务内按同一时点快照整单归属；原单行冻结签时的领分队与
+幅号，日后撤幅不改变原单。命令、并发与幂等细节见 [计件单说明](docs/piecework.md)，
+契约测试见 `tests/test_piecework.py`（`pytest -q` 共 61 项）。

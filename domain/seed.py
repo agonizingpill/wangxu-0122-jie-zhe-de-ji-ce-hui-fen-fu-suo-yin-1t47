@@ -2,8 +2,7 @@
 import json
 from pathlib import Path
 
-from domain import surveys, sheets, parcels, changes, grid_reader, snapshots
-from runtime.errors import BusinessError
+from domain import surveys, sheets, parcels, changes, grid_reader, snapshots, piecework
 
 DATA = Path(__file__).resolve().parents[1] / "fixtures" / "desk.json"
 MODULES = {
@@ -28,7 +27,8 @@ def seed(conn):
                 grid_reader.publish(conn, record, "admin")
             else:
                 module.apply(conn, record, "operator")
-    return {"examples": len(source), "desk": 'snap-18'}
+    piecework_state = piecework.seed_task(conn)
+    return {"examples": len(source), "desk": 'snap-18', "piecework": piecework_state}
 
 
 def demo(conn):
@@ -40,4 +40,17 @@ def demo(conn):
     reference = source['surveys']["ref"]
     stop = surveys.withdraw(conn, {"ref": reference, "expected_revision": 1, "reason": "source change"}, "admin")
     now = snapshots.inspect(conn, {"ref": target}, "viewer")
-    return {"result": clean, "dirty": dirty, "source_revision": stop, "current_view": now}
+    trial = piecework.run_trial()
+    return {
+        "result": clean,
+        "dirty": dirty,
+        "source_revision": stop,
+        "current_view": now,
+        "piecework_trial": {
+            "runs": trial["runs"],
+            "fast_runs": trial["fast_runs"],
+            "passed": trial["passed"],
+            "max_ms": round(trial["max_ms"], 4),
+            "total_points": trial["total_points"],
+        },
+    }
