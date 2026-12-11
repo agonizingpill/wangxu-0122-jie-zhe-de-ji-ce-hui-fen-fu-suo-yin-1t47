@@ -1,0 +1,35 @@
+{
+  "surveys": {
+    "ref": "survey-qing-1",
+    "region": "南圩",
+    "scale": 5000
+  },
+  "sheets": {
+    "ref": "grid-18",
+    "grid": "G18",
+    "survey_key": "survey-qing-1",
+    "area": 240,
+    "surveys": "survey-qing-1"
+  },
+  "parcels": {
+    "ref": "parcel-77",
+    "parcel_no": "Q-77",
+    "sheet_key": "grid-18",
+    "vertices": 6,
+    "sheets": "grid-18"
+  },
+  "changes": {
+    "ref": "change-77",
+    "parcel_key": "parcel-77",
+    "reason": "道路改线",
+    "approved": true,
+    "parcels": "parcel-77"
+  },
+  "snapshots": {
+    "ref": "snap-18",
+    "change_key": "change-77",
+    "generation": 2,
+    "active": true,
+    "changes": "change-77"
+  }
+}
